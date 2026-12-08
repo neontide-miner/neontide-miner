@@ -8,7 +8,7 @@ jobs:
     # Standard hosted runners are free in public repositories. This guard keeps
     # the default workflow from consuming billable private-repository minutes.
     if: github.event.repository.private == false
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
