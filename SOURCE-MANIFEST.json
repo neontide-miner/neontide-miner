@@ -8,10 +8,12 @@
     "backend_unit_tests": 84,
     "packaging_unit_tests": 6,
     "portable_native_selftest": "passed",
-    "mac_build": "not run",
+    "mac_build": "maintainer log: native helper and tests passed; Swift UI failed; patched UI awaits rebuild",
     "live_pool": "not run",
     "build_launcher_tests": 7,
-    "github_build_attempt": "runner capacity failure before compilation"
+    "github_build_attempt": "runner capacity failure before compilation",
+    "mac_native_selftest": "passed in supplied maintainer log",
+    "gui_state_patch": "source reviewed; Mac compilation pending"
   },
   "file_sha256": {
     ".github/ISSUE_TEMPLATE/beta-feedback.md": "40d30dcee2cd21217e5fd2b2aed4957dcb71f13a2cdbe375d0961ab43b6e3c87",
@@ -28,8 +30,8 @@
     "RELEASE-NOTES.md": "2c512828fec2f8ad186641af511b95bc4798452aaa0aeaa4148c7653a45588f4",
     "RELEASE.md": "0f9a521ebcc7c6b7fb178a25a1b0ef23b40d65d6b6ac91d22cc36a7585fd23a6",
     "THIRD-PARTY-NOTICES.md": "35d278bfbf40de02070455bb3e8956af3b211e40e7a020903af259e09b2d24d5",
-    "VALIDATION.md": "2ceed0fc02138d3242bcf26b3dc87ab0fca655116f902acb30e93fa5bc4c5849",
-    "app/NeonTideMiner.swift": "aa40eeadbcd83b1ca41b2d0fcc2f9e53303b7e10a10ed56e501078782e52c2a2",
+    "VALIDATION.md": "8fd841e9fdddcfbc25c839bc345bc97be93d73e25de02ee21fc17957bf8ba723",
+    "app/NeonTideMiner.swift": "0ab132b72f28a01fb5df1fc1ebc2653a17faab041eaf80d00cd692f643d129fe",
     "backend/benchmark.py": "a200a5a5dabebe8fb5ed4ad2e47dac813dd4244c8ae86f26cc30d05ed46a4cdf",
     "backend/build.sh": "ecc4836b4ff30efe833444afbee35ca0fc6f10245f36a3d3d534d1bf76a17576",
     "backend/build_native.py": "00956181474d034f12532f7ed489f47628066726ada4fe294db580df2508eee3",
