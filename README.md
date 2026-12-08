@@ -48,6 +48,8 @@ From the extracted source directory:
 bash build-mac.command
 ```
 
+The launcher selects a supported native Python automatically, preferring python.org installations. If it cannot find one, install the free Python 3.14 macOS installer from [Python.org](https://www.python.org/downloads/macos/), complete its `Install Certificates.command` step, then rerun the same command. An explicit interpreter can be selected with `NEONTIDE_BUILD_PYTHON=/absolute/path/to/python3.14`. The launcher does not install software or change your system Python settings.
+
 The builder runs offline correctness checks, bundles the runtime, builds the SwiftUI app, applies ad hoc signatures and writes the compiled app ZIP plus `SHA256SUMS.txt` into `dist`. See [RELEASE.md](RELEASE.md) for the GitHub build alternative and publication steps.
 
 ## Status and help

@@ -9,11 +9,13 @@
     "packaging_unit_tests": 6,
     "portable_native_selftest": "passed",
     "mac_build": "not run",
-    "live_pool": "not run"
+    "live_pool": "not run",
+    "build_launcher_tests": 7,
+    "github_build_attempt": "runner capacity failure before compilation"
   },
   "file_sha256": {
     ".github/ISSUE_TEMPLATE/beta-feedback.md": "40d30dcee2cd21217e5fd2b2aed4957dcb71f13a2cdbe375d0961ab43b6e3c87",
-    ".github/workflows/mac-preview.yml": "9cbd590141c5fa14af1baa99028e3314fba86372a066dda2fda2b377641aa138",
+    ".github/workflows/mac-preview.yml": "7fd3fb4488bd1799e4b68545110dd944cddda95870c8877006ca553f4b334b09",
     ".gitignore": "a7e0440d4a1ff442de9d17616ac6468029246a839583695ae9af508d29134dc6",
     "Build-NeonTide.command": "edc31fc0e01ff62ccd697fbfa0c2924d32cf1418a82fb0d956ae78baa51e1d93",
     "FIRST-OPEN.txt": "0951e65bdc20bbcc57b74ddd0cf07a98d6e38fefb9131ee125911ab2e2c1e300",
@@ -22,11 +24,11 @@
     "LICENSE.txt": "d3da93810bac5b43e30ff32514a5cfd6f0ad6e0823728e549e02c89013f9ef0b",
     "PRIVACY.md": "d83cb5a33edd2188c9eb42785b0c23562f9b3641091419acf4a10e33d48c0e23",
     "QUICKSTART-MAINTAINER.md": "4e010237f6f552da53a02b067593fef52128e3a6f61a733525c6064a3392d84b",
-    "README.md": "a47b52b6547ac758e87b5956bc7bbd723f2965d9f434f75c2b90591b394debd1",
+    "README.md": "1843143eb897e0308552426ccb139dcc6f3455dbc0dcee45291ebf6f2de7c561",
     "RELEASE-NOTES.md": "2c512828fec2f8ad186641af511b95bc4798452aaa0aeaa4148c7653a45588f4",
     "RELEASE.md": "0f9a521ebcc7c6b7fb178a25a1b0ef23b40d65d6b6ac91d22cc36a7585fd23a6",
     "THIRD-PARTY-NOTICES.md": "35d278bfbf40de02070455bb3e8956af3b211e40e7a020903af259e09b2d24d5",
-    "VALIDATION.md": "59ae48f835a2266b9e73beb7510989dae7e5367b5afec0fbfe0bd11853184431",
+    "VALIDATION.md": "2ceed0fc02138d3242bcf26b3dc87ab0fca655116f902acb30e93fa5bc4c5849",
     "app/NeonTideMiner.swift": "aa40eeadbcd83b1ca41b2d0fcc2f9e53303b7e10a10ed56e501078782e52c2a2",
     "backend/benchmark.py": "a200a5a5dabebe8fb5ed4ad2e47dac813dd4244c8ae86f26cc30d05ed46a4cdf",
     "backend/build.sh": "ecc4836b4ff30efe833444afbee35ca0fc6f10245f36a3d3d534d1bf76a17576",
@@ -50,11 +52,12 @@
     "backend/test_stratum.py": "411e2eb85512605d918694c62b21c8b38ac9ef4c4d8e52c83bec927360be46fa",
     "backend/test_worker.py": "06d0f158ae541ff228018d92291214e57d9d101482ac86f5a3ea8e58852b965a",
     "backend/worker.py": "9370413d29f6e7f29ae3b7ec893049b9bb75aa3fcf5dd50998df8b2e329bffb4",
-    "build-mac.command": "21f537a1951def46f504203d02bcc0d22bb5303d0984b548a33c61fd7012512a",
-    "build_mac.py": "dc30da3b5a3a84a6cc6b77faf3204696a262ab57c987373d762aeb27ddc61cb4",
+    "build-mac.command": "35d3cf8e377b49725783edaca68d83645fdf3f73daeee422b83eba54122e1505",
+    "build_mac.py": "4d5a5d7717ee59291957651cf1bebcf2c64f1d7c288bf272a659127e5986e83f",
     "public-release.sh": "94c0df25369126bca399b78505d2550b19b73cce6f86f317175f2d1a8559f0f3",
     "public_release.py": "845d6ffb508bd0e7236ddc995dc7dbf5ed30ccab71afbd9d4793937d2bf00854",
     "requirements-build.txt": "a7d603f17bf1d7f93cceb0e19cf3d256c356f7f1dec9969241698e4421c99b19",
+    "test_build_launcher.py": "7748587390ac7ad84ddaa0158606ec1a7e5e9ed66ae793481c91a53b46c073b6",
     "test_packaging.py": "e6a755105be3bdf80db2123b38af74d6abf4198b69b3d9cae8e45770d238b42a"
   }
 }

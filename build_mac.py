@@ -53,7 +53,10 @@ def require_mac():
     if platform.machine().lower() != 'arm64':
         raise RuntimeError('Use native arm64 Python on the Apple Silicon Mac, not an Intel Python running under Rosetta.')
     if not (3, 10) <= sys.version_info[:2] <= (3, 14):
-        raise RuntimeError('The build kit requires native Python 3.10 through 3.14. The finished app will include that runtime.')
+        raise RuntimeError(f'Found Python {platform.python_version()} at {sys.executable}. '
+                           'The build kit requires native Python 3.10 through 3.14. '
+                           'Run bash build-mac.command to select a compatible installed Python. '
+                           'The finished app will include that runtime.')
     if sys.version_info[:3] == (3, 10, 0):
         raise RuntimeError('Python 3.10.0 has a known PyInstaller incompatibility. Use a maintained Python patch release.')
     if version_tuple(platform.mac_ver()[0]) < version_tuple(MIN_MACOS):
@@ -247,7 +250,7 @@ def main():
     installed_certifi = run([python, '-c', 'import certifi;print(certifi.__version__)'], capture=True)
     if installed_certifi != CERTIFI_VERSION:
         raise RuntimeError('Unexpected certifi version: ' + installed_certifi)
-    run([python, '-m', 'unittest', 'test_packaging'])
+    run([python, '-m', 'unittest', 'test_packaging', 'test_build_launcher'])
     # These boundary/lifecycle suites are mocked and offline. They exercise
     # worker dispatch, frozen-path guards and scoped sleep assertions without
     # touching a node or starting actual mining work.
