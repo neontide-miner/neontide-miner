@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 DEV_ADDRESS = 'bc1qfg5pgypg6ndnpzfzkt6ydkvsu44lx2as2aa6nn'
 DEV_URL = 'stratum+tls://public-pool.io:14333'
 DIFF1 = 0xffff << 208
+PUBLIC_POOL_V1_PORTS = frozenset((3333, 4333, 13333, 14333))
 
 def sha2(x): return hashlib.sha256(hashlib.sha256(x).digest()).digest()
 def target(d):
@@ -174,6 +175,7 @@ class Session:
                     raise ValueError('invalid difficulty message')
                 target(p[0])
                 self.diff = p[0]
+                self.emit(f'{self.label}: pool assigned share difficulty {Decimal(str(p[0])):g} (applies to next job)')
             elif method == 'mining.set_extranonce':
                 if len(p) != 2:
                     raise ValueError('invalid extranonce message')
@@ -208,6 +210,10 @@ class Session:
                     raise ConnectionError('authorization rejected')
                 self.auth = True
                 self.emit(self.label + ': authorized')
+            elif ident == 3:
+                # Optional suggestion acknowledgement, including unsupported.
+                # Only mining.set_difficulty changes the work target.
+                pass
             elif ident in self.pending:
                 diff = self.pending.pop(ident)
                 if m.get('result') is True and not m.get('error'):
@@ -240,8 +246,13 @@ class Session:
                     s.sendall((json.dumps(dict(id=ident, method=method, params=params),
                                           separators=(',', ':')) + '\n').encode())
                 send(1, 'mining.subscribe', ['NeonTideMiner/0.2.2'])
+                if self.host.lower().rstrip('.') == 'public-pool.io' and self.port in PUBLIC_POOL_V1_PORTS:
+                    # Public Pool's first suggestion must precede authorization
+                    # to avoid its high default starting difficulty for CPUs.
+                    send(3, 'mining.suggest_difficulty', [1])
+                    self.emit(self.label + ': requested starting share difficulty 1 from Public Pool; awaiting pool assignment')
                 send(2, 'mining.authorize', [self.user, self.password])
-                nextid, buf, last = 3, b'', time.monotonic()
+                nextid, buf, last = 4, b'', time.monotonic()
                 while not self.stop.is_set():
                     for _ in range(32):
                         try:

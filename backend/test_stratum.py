@@ -42,10 +42,10 @@ class ProtocolTests(unittest.TestCase):
                 with conn,conn.makefile('rb') as f:
                     def reply(m):conn.sendall((json.dumps(m)+'\n').encode())
                     m=json.loads(f.readline());self.assertEqual(m['method'],'mining.subscribe');reply({'id':1,'result':[[], '0102',4],'error':None})
-                    m=json.loads(f.readline());self.assertEqual(m['params'],['test.worker','x']);reply({'id':2,'result':True,'error':None})
+                    m=json.loads(f.readline());self.assertEqual(m['method'],'mining.authorize');self.assertEqual(m['id'],2);self.assertEqual(m['params'],['test.worker','x']);reply({'id':2,'result':True,'error':None})
                     reply({'method':'mining.set_difficulty','params':[1e-12]})
                     reply({'method':'mining.notify','params':['1','00'*32,'aa','bb',[],'20000000','1d00ffff','12345678',True]})
-                    m=json.loads(f.readline());self.assertEqual(m['method'],'mining.submit');self.assertEqual(m['params'][0:2],['test.worker','1']);self.assertEqual(m['params'][3:5],['12345678','01020304']);got.append(m);reply({'id':m['id'],'result':True,'error':None});time.sleep(.3)
+                    m=json.loads(f.readline());self.assertEqual(m['method'],'mining.submit');self.assertEqual(m['id'],4);self.assertEqual(m['params'][0:2],['test.worker','1']);self.assertEqual(m['params'][3:5],['12345678','01020304']);got.append(m);reply({'id':m['id'],'result':True,'error':None});time.sleep(.3)
             except Exception as e:errors.append(e)
         t=threading.Thread(target=mock);t.start();s=Session(f'stratum+tcp://127.0.0.1:{port}','test.worker','x',lambda x:None,'User')
         try:
@@ -56,6 +56,101 @@ class ProtocolTests(unittest.TestCase):
             self.assertEqual(s.accepted,1)
         finally:s.close();t.join();server.close()
         self.assertFalse(errors,errors);self.assertEqual(len(got),1)
+
+class StartingDifficultyTransportTests(unittest.TestCase):
+    def exercise_connection(self, host, port, suggested, unsupported=False):
+        """Actual local TCP transport; public hostname is redirected only in this test."""
+        server=socket.socket();server.bind(('127.0.0.1',0));server.listen(1);server.settimeout(4)
+        local_port=server.getsockname()[1]
+        original_connect=socket.create_connection
+        errors=[];requests=[];logs=[];release_easy_job=threading.Event()
+
+        def pool():
+            try:
+                conn,_=server.accept();conn.settimeout(4)
+                with conn,conn.makefile('rb') as stream:
+                    def read():
+                        m=json.loads(stream.readline());requests.append(m);return m
+                    def write(m):conn.sendall((json.dumps(m)+'\n').encode())
+                    def notify(ident):
+                        write({'method':'mining.notify','params':[ident,'00'*32,'aa','bb',[],
+                              '20000000','1d00ffff','12345678',True]})
+                    self.assertEqual(read(),{'id':1,'method':'mining.subscribe','params':['NeonTideMiner/0.2.2']})
+                    write({'id':1,'result':[[], '0102',4],'error':None})
+                    if suggested:
+                        self.assertEqual(read(),{'id':3,'method':'mining.suggest_difficulty','params':[1]})
+                        # A success or unsupported reply is never authority for
+                        # choosing a share target. The next server message is.
+                        write({'id':3,'result':not unsupported,
+                               'error':[20,'Method not supported',None] if unsupported else None})
+                    self.assertEqual(read(),{'id':2,'method':'mining.authorize','params':['test.worker','x']})
+                    write({'id':2,'result':True,'error':None})
+                    write({'method':'mining.set_difficulty','params':[7]})
+                    notify('assigned-seven')
+                    self.assertTrue(release_easy_job.wait(4),'client did not observe pool difficulty')
+                    write({'method':'mining.set_difficulty','params':[1e-12]})
+                    notify('easy-test-job')
+                    share=read()
+                    self.assertEqual(share['method'],'mining.submit')
+                    self.assertEqual(share['id'],4)
+                    self.assertEqual(share['params'][0:2],['test.worker','easy-test-job'])
+                    # Delayed optional-method errors must not reject share id4.
+                    if suggested:
+                        write({'id':3,'result':False,'error':[20,'Unsupported',None]})
+                    write({'id':share['id'],'result':True,'error':None})
+                    time.sleep(.15)
+            except BaseException as exc:
+                errors.append(exc)
+
+        def redirected(address,timeout):
+            self.assertEqual(address,(host.lower(),port))
+            return original_connect(('127.0.0.1',local_port),timeout=timeout)
+
+        thread=threading.Thread(target=pool,daemon=True);thread.start()
+        session=None
+        try:
+            with patch('stratum.socket.create_connection',side_effect=redirected):
+                session=Session(f'stratum+tcp://{host}:{port}','test.worker','x',logs.append,'User')
+                deadline=time.monotonic()+4
+                while session.ready() is None and time.monotonic()<deadline:time.sleep(.01)
+                self.assertIsNotNone(session.ready())
+                work=session.new_work()
+                self.assertEqual(work[1].ident,'assigned-seven')
+                self.assertEqual(work[1].difficulty,7)
+                self.assertEqual(session.accepted,0);self.assertEqual(session.rejected,0)
+                release_easy_job.set()
+                while (session.job is None or session.job.ident!='easy-test-job') and time.monotonic()<deadline:
+                    time.sleep(.01)
+                work=session.new_work();self.assertEqual(work[1].difficulty,1e-12)
+                nonce=1234
+                session.submit(work,nonce,sha2(work[3]+struct.pack('<I',nonce)))
+                while not session.accepted and time.monotonic()<deadline:time.sleep(.01)
+                self.assertEqual(session.accepted,1)
+                self.assertEqual(session.rejected,0)
+                session.close()
+        finally:
+            release_easy_job.set()
+            if session:session.close()
+            thread.join(timeout=5);server.close()
+        self.assertFalse(thread.is_alive())
+        self.assertFalse(errors,errors)
+        self.assertEqual([m['method'] for m in requests],
+                         ['mining.subscribe']+(['mining.suggest_difficulty'] if suggested else [])+
+                         ['mining.authorize','mining.submit'])
+        self.assertEqual(sum('requested starting share difficulty 1' in line for line in logs),int(suggested))
+        self.assertTrue(any('pool assigned share difficulty 7 (applies to next job)' in line for line in logs))
+
+    def test_public_pool_published_ports_request_once_before_authorize(self):
+        for port in (3333,4333,13333,14333):
+            with self.subTest(port=port):
+                self.exercise_connection('PUBLIC-POOL.IO.',port,True,unsupported=port in (4333,13333))
+
+    def test_other_host_does_not_request_difficulty(self):
+        self.exercise_connection('other-pool.example',3333,False)
+
+    def test_unpublished_public_pool_port_does_not_request_difficulty(self):
+        self.exercise_connection('public-pool.io',3334,False)
+
 
 class ReleaseRegressionTests(unittest.TestCase):
     def inert_session(self, writer=None):
