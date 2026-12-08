@@ -80,6 +80,12 @@ private struct UTF8StreamDecoder {
 
 @MainActor
 private final class MinerController: ObservableObject {
+    // Keep session UI state in the existing observable model so command-line
+    // builds do not require the newer SwiftUIMacros.StateMacro plugin.
+    @Published var advanced = false
+    @Published var followLog = true
+    @Published var showLogs = false
+
     @Published var nodeDirectory: String {
         didSet { UserDefaults.standard.set(nodeDirectory, forKey: "nodeDirectory") }
     }
@@ -600,9 +606,6 @@ private final class MinerAppDelegate: NSObject, NSApplicationDelegate {
 @MainActor
 private struct MinerView: View {
     @ObservedObject var model: MinerController
-    @State private var advanced = false
-    @State private var followLog = true
-    @State private var showLogs = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -620,7 +623,7 @@ private struct MinerView: View {
                 }
                 status
                 settings
-                DisclosureGroup("Activity log & diagnostics", isExpanded: $showLogs) { logs }
+                DisclosureGroup("Activity log & diagnostics", isExpanded: $model.showLogs) { logs }
                 Text("Mining uses electricity. CPU mining is unlikely to earn meaningful rewards. Never enter a wallet seed phrase or private key.")
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -757,7 +760,7 @@ private struct MinerView: View {
                 }
                 Spacer(minLength: 0)
             }
-            DisclosureGroup("Advanced settings & tests", isExpanded: $advanced) {
+            DisclosureGroup("Advanced settings & tests", isExpanded: $model.advanced) {
                 VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Nonce lanes per worker").font(.subheadline.weight(.medium))
@@ -890,7 +893,7 @@ private struct MinerView: View {
             HStack {
                 Label("Activity", systemImage: "terminal").font(.headline)
                 Spacer()
-                Toggle("Follow log", isOn: $followLog).toggleStyle(.checkbox).font(.caption)
+                Toggle("Follow log", isOn: $model.followLog).toggleStyle(.checkbox).font(.caption)
                 Button("Clear") { model.clearConsole() }.font(.caption)
                 Button("Reports") { model.openReports() }.font(.caption)
                 if model.lastReport != nil {
@@ -910,7 +913,7 @@ private struct MinerView: View {
                 .frame(height: 235)
                 .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
                 .onChange(of: model.consoleRevision) { _ in
-                    if followLog { reader.scrollTo("console-end", anchor: .bottom) }
+                    if model.followLog { reader.scrollTo("console-end", anchor: .bottom) }
                 }
             }
             Text("Recent output is kept here. Detailed reports are saved locally in Application Support / NeonTideMiner / runs.")
