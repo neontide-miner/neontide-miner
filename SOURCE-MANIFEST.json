@@ -1,21 +1,23 @@
 {
   "application": "NeonTide Miner",
   "version": "0.2.2",
-  "artifact": "source build kit; no compiled Mac app included",
+  "artifact": "source tree; compiled Mac beta is published separately on GitHub Releases",
   "pool_protocol": "Stratum V1",
   "apple_developer_membership_required": false,
   "validation": {
     "backend_unit_tests": 84,
     "packaging_unit_tests": 9,
     "portable_native_selftest": "passed",
-    "mac_build": "maintainer log: native helper/tests and Swift compile passed; old helper layout failed signing; subsequent test path-alias mismatch fixed; BUNDLE signing still awaits Mac rebuild",
-    "live_pool": "not run",
+    "mac_build": "completed maintainer Mac app and matching build receipt received; frozen helper selftest recorded passed",
+    "live_pool": "maintainer reports mining started; accepted user/developer shares and payouts not documented",
     "build_launcher_tests": 7,
     "github_build_attempt": "runner capacity failure before compilation",
     "mac_native_selftest": "passed in supplied maintainer log",
     "gui_state_patch": "Swift compilation passed in supplied maintainer log",
-    "mac_helper_bundle": "canonical PyInstaller BUNDLE; source reviewed and filesystem contracts tested; Mac signing pending",
-    "mac_temp_path_regression": "both original failures reproduced through a real symlink; corrected assertions and symlink fixtures pass with all 16 packaging/launcher tests"
+    "mac_helper_bundle": "completed nested helper.app received; archive links, native manifest and signed code-page hashes pass static inspection; Apple codesign/Gatekeeper not rerun here",
+    "mac_temp_path_regression": "both original failures reproduced through a real symlink; corrected assertions and symlink fixtures pass with all 16 packaging/launcher tests",
+    "mac_gui": "maintainer reports successful app launch and mining start on M4; not independently observed",
+    "public_download": "downloaded from published GitHub release; byte-identical to uploaded archive; SHA256 and ZIP CRCs pass"
   },
   "file_sha256": {
     ".github/ISSUE_TEMPLATE/beta-feedback.md": "40d30dcee2cd21217e5fd2b2aed4957dcb71f13a2cdbe375d0961ab43b6e3c87",
@@ -28,11 +30,11 @@
     "LICENSE.txt": "d3da93810bac5b43e30ff32514a5cfd6f0ad6e0823728e549e02c89013f9ef0b",
     "PRIVACY.md": "d83cb5a33edd2188c9eb42785b0c23562f9b3641091419acf4a10e33d48c0e23",
     "QUICKSTART-MAINTAINER.md": "4e010237f6f552da53a02b067593fef52128e3a6f61a733525c6064a3392d84b",
-    "README.md": "1843143eb897e0308552426ccb139dcc6f3455dbc0dcee45291ebf6f2de7c561",
-    "RELEASE-NOTES.md": "ab4085b26027dcda2e8e576d074310200cb359ca335eacf77a5d86e8a5844445",
-    "RELEASE.md": "0f9a521ebcc7c6b7fb178a25a1b0ef23b40d65d6b6ac91d22cc36a7585fd23a6",
+    "README.md": "7ba2c476d90d9906e49526359f85c310d2f9dd7c7d05d19e9d694163a156b7a9",
+    "RELEASE-NOTES.md": "910ccd4ea38016ce662c986e83d7d1e5db67bb1afd28afd4db1529fd00a40863",
+    "RELEASE.md": "72a456a82f0e44307c55c43a6a3f08e22df21cb6f8d2b0b1510751e045989c1e",
     "THIRD-PARTY-NOTICES.md": "35d278bfbf40de02070455bb3e8956af3b211e40e7a020903af259e09b2d24d5",
-    "VALIDATION.md": "ab79ce8b1e2020827a3866425e50569720b2ae9d88b513b674d4fe69be1f3d9f",
+    "VALIDATION.md": "181b4a34cc69929e28abcffeeb0c48456d87965b3c367e5dee64c51fc53c8387",
     "app/NeonTideMiner.swift": "c34d897e41e6c48135465b684c00ee1fb2f7e1ddc7cbbf28a09180045f55a7a8",
     "backend/benchmark.py": "a200a5a5dabebe8fb5ed4ad2e47dac813dd4244c8ae86f26cc30d05ed46a4cdf",
     "backend/build.sh": "ecc4836b4ff30efe833444afbee35ca0fc6f10245f36a3d3d534d1bf76a17576",
@@ -63,5 +65,15 @@
     "requirements-build.txt": "a7d603f17bf1d7f93cceb0e19cf3d256c356f7f1dec9969241698e4421c99b19",
     "test_build_launcher.py": "7748587390ac7ad84ddaa0158606ec1a7e5e9ed66ae793481c91a53b46c073b6",
     "test_packaging.py": "b6ce900a2d98c0ce9f466fa5f37a47052770fb3365e00d2f26a98740535b257a"
+  },
+  "release": {
+    "tag": "v0.2.2-beta.1",
+    "status": "published prerelease",
+    "source_commit": "6c83f8a9b22707d78956728edd1bd7e0f867cc2a",
+    "url": "https://github.com/neontide-miner/neontide-miner/releases/tag/v0.2.2-beta.1",
+    "archive": "NeonTide-Miner-0.2.2-unnotarized-arm64.zip",
+    "archive_sha256": "c40d6bb9381b87a9d6bf94f05b59211fdc824d1503ca2a5ad4889fce72a7eaac",
+    "archive_bytes": 11137871,
+    "source_docs_note": "main-branch documentation was updated after the release; the release tag stays on its build source commit"
   }
 }
