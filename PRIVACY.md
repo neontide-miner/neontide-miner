@@ -1,0 +1,8 @@
+# Privacy and contribution disclosure (0.2.2 beta)
+No analytics or automatic startup. User initiates each mining session. Settings (pool endpoint/worker, local node path, public payout address, worker count and contribution preference) are stored locally in macOS preferences. The pool worker password is held in memory and passed to the local helper environment for the session, not persisted. Reports are local and can contain public payout addresses and mining activity. Do not share RPC cookies, private keys, seed phrases or account passwords.
+
+The selected pool receives the worker identity, connection IP and submitted work. With the explicitly confirmed default-on contribution, Public Pool also receives a separate connection using the disclosed developer address and a randomly generated session worker suffix. TLS uses bundled certificate authorities and verifies certificate and hostname; plaintext V1 is unencrypted. Developer work is capped conservatively at 1% of total counted work and disabled when unavailable. Opt out before mining starts. There is no second reward deduction. No remote update or tracking service is implemented.
+
+The GUI reads macOS thermal pressure locally and requests a graceful stop at serious/critical pressure. It does not transmit thermal data or restart automatically.
+
+Full network-target pool candidates are saved locally with their header, hash, job ID, coinbase and merkle-branch evidence. These records do not contain a seed phrase, private key or pool password. They are header evidence, not the complete pool block or proof of active-chain confirmation. Reports and candidate records use private local file permissions.

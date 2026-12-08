@@ -1,0 +1,5 @@
+# Build dependency only. The finished app includes its Python runtime.
+# Version verified against the official PyPI release and PyInstaller docs.
+pyinstaller==6.22.3
+# Included in the app so TLS trust does not depend on the builder's Homebrew paths.
+certifi==2026.11.20

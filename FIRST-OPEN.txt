@@ -1,0 +1,44 @@
+NEONTIDE MINER 0.2.2 BETA — APPLE SILICON
+
+Free to download and run. No paid Apple developer account is needed.
+Stratum V1 is included. V2 is planned for a later update.
+
+1. Download the compiled app ZIP from:
+   https://github.com/neontide-miner/neontide-miner/releases
+   It is named NeonTide-Miner-0.2.2-unnotarized-arm64.zip.
+   A source ZIP is for developers and is not the compiled app.
+
+2. Unzip it. Move NeonTide Miner.app to Applications, then open it.
+
+3. FIRST OPEN: This app is ad hoc signed and has not been notarized by Apple.
+   If macOS says the developer cannot be verified or the app cannot be checked,
+   first attempt to open it, then open:
+   System Settings > Privacy & Security > Open Anyway > Open.
+   Approve only the app you intended to download from the official repository.
+   The same copy should then open normally. Updates may prompt again.
+   A managed Mac may not allow this exception.
+
+   If macOS reports malware, damage, or tampering, stop and report that message.
+   Do not disable Gatekeeper or remove security protection globally.
+   Apple's guide: https://support.apple.com/en-us/102445
+
+4. Choose a pool. For the Public Pool presets, enter YOUR public BTC address.
+   Other pools can require their own account/worker name. Never enter a wallet
+   seed phrase, private key, exchange login or other wallet secret.
+
+5. Choose the number of CPU workers. Balanced and a 10-minute run are defaults.
+   The optional up-to-1% developer work setting is ON by default. Review it;
+   you can turn it OFF. Start mining, review the confirmation, then approve.
+
+6. Click Stop to end mining. Closing the app also requests a graceful stop.
+   It does not start mining automatically or install a background service.
+
+CPU mining uses electricity and can heat your Mac. Rewards are not guaranteed.
+A pool share is not a Bitcoin block. Pool payout rules and minimum share
+requirements still apply. No predictive mining advantage is claimed.
+
+This compiled app includes its Python runtime and engine. You do NOT need
+Terminal, Python, Homebrew, Xcode or an Apple developer membership to use it.
+
+Reports: use Activity log & diagnostics > Reports in the app.
+Help: https://github.com/neontide-miner/neontide-miner/issues

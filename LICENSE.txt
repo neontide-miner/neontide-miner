@@ -1,0 +1,12 @@
+NeonTide Miner — distribution notice
+
+Official NeonTide Miner application releases are offered free to download and run.
+The optional developer-work contribution is disclosed in the app and may be disabled.
+
+This release does not apply an open-source license to the project source code.
+Making source available for inspection does not grant a new general license to
+redistribute, relicense or use the NeonTide name for modified versions.
+
+Bundled third-party components remain under their own licenses. See
+THIRD-PARTY-NOTICES.md and the ThirdPartyLicenses directory in the compiled app.
+No ownership of those components is claimed by this notice.

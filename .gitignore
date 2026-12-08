@@ -1,0 +1,17 @@
+.build/
+.build-venv/
+dist/
+__pycache__/
+*.pyc
+*.dylib
+*.so
+*.log
+runs/
+.env
+.env.*
+.cookie
+bitcoin.conf
+*.p12
+*.pem
+*.key
+.DS_Store
