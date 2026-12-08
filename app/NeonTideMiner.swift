@@ -234,9 +234,9 @@ private final class MinerController: ObservableObject {
     func start(_ job: MinerJob) {
         guard !isRunning else { return }
         errorMessage = nil
-        let helper = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/miner-helper/miner-helper")
+        let helper = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/miner-helper.app/Contents/MacOS/miner-helper")
         guard FileManager.default.isExecutableFile(atPath: helper.path) else {
-            showError("The bundled mining helper is missing or is not executable. Use the complete built NeonTide Miner app, including its Contents/Helpers folder.")
+            showError("The bundled mining helper is missing or is not executable. Reinstall the complete NeonTide Miner app.")
             return
         }
         if job == .mine || job == .benchmark {
