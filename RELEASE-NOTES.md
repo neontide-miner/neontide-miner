@@ -24,6 +24,7 @@ This free build is **ad hoc signed and not notarized by Apple**. After a blocked
 - Clearer connection validation, connection check and stop messages.
 - Free ad hoc build and GitHub build workflow; no paid Apple account required.
 - Bundled certificate authorities for TLS and release checksum output.
+- Corrected Python helper bundle layout and newer SwiftUI command-line build compatibility.
 - Improved Stratum job/share handling and saved full-target candidate evidence.
 - Requests a CPU-friendly starting share difficulty from Public Pool and logs the actual pool assignment. Pool policy still controls the accepted difficulty.
 

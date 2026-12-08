@@ -53,7 +53,7 @@ def main():
     if args.notarize and ('Authority=Developer ID Application:' not in signature or 'runtime' not in signature):
         raise RuntimeError('Notarization requires a Developer ID Application signature with hardened runtime. Omit --notarize to package the free ad hoc build.')
     run(['codesign', '--verify', '--deep', '--strict', '--verbose=2', app])
-    helper = app / 'Contents/Helpers/miner-helper/miner-helper'
+    helper = app / 'Contents/Helpers/miner-helper.app/Contents/MacOS/miner-helper'
     run([helper, 'selftest'])
     dist = ROOT / 'dist'
     dist.mkdir(exist_ok=True)

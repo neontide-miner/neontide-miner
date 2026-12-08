@@ -8,6 +8,7 @@ No paid Apple developer account is required for the default ad hoc signature.
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import os
@@ -209,6 +210,62 @@ def check_frozen_helper(helper, version):
     print(f"  Frozen helper verified; {trust['certificate_authorities']} TLS trust anchors loaded.", flush=True)
 
 
+def helper_executable(helper_app):
+    """The console executable inside the canonical PyInstaller helper bundle."""
+    return helper_app / 'Contents/MacOS/miner-helper'
+
+
+def nested_helper_executable(outer_app):
+    return helper_executable(outer_app / 'Contents/Helpers/miner-helper.app')
+
+
+def append_helper_bundle(spec):
+    """Keep makespec's console EXE and let BUNDLE arrange signed code/data."""
+    source = spec.read_text(encoding='utf-8')
+    tree = ast.parse(source, filename=str(spec))
+    collects = [node for node in tree.body if isinstance(node, ast.Assign)
+                and any(isinstance(name, ast.Name) and name.id == 'coll' for name in node.targets)
+                and isinstance(node.value, ast.Call)
+                and isinstance(node.value.func, ast.Name) and node.value.func.id == 'COLLECT']
+    console_exes = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Name) and node.func.id == 'EXE'
+                    and any(keyword.arg == 'console' and isinstance(keyword.value, ast.Constant)
+                            and keyword.value.value is True for keyword in node.keywords)]
+    if not collects or not console_exes:
+        raise RuntimeError('Expected makespec to produce a console EXE and onedir COLLECT named coll.')
+    if any(isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'BUNDLE'
+           for node in ast.walk(tree)):
+        raise RuntimeError('The generated helper specification already contains a BUNDLE.')
+    source += ('\n\napp = BUNDLE(\n'
+               '    coll,\n'
+               f'    name={"miner-helper.app"!r},\n'
+               f'    bundle_identifier={"work.zackary.NeonTideMiner.Helper"!r},\n'
+               f'    info_plist={dict(LSMinimumSystemVersion=MIN_MACOS)!r},\n'
+               ')\n')
+    spec.write_text(source, encoding='utf-8')
+
+
+def seal_native_manifest(helper_app):
+    """Hash final BUNDLE-processed bytes; update only its pre-collected data file.
+
+    The caller must re-sign helper_app without --deep after this change. The
+    native dylib must not be re-signed after its bytes have been recorded here.
+    """
+    contents = helper_app / 'Contents'
+    native = contents / 'Frameworks/node_native.dylib'
+    manifest_path = contents / 'Resources/native-manifest.json'
+    runtime_manifest = contents / 'Frameworks/native-manifest.json'
+    if not native.is_file() or not manifest_path.is_file() or manifest_path.is_symlink():
+        raise RuntimeError('The helper bundle is missing its native library or pre-collected manifest data.')
+    if not runtime_manifest.is_symlink() or runtime_manifest.resolve() != manifest_path.resolve():
+        raise RuntimeError('The helper manifest must be cross-linked from Frameworks to Resources by BUNDLE.')
+    manifest = {'schema': 1, 'library': 'node_native.dylib',
+                'sha256': hashlib.sha256(native.read_bytes()).hexdigest(),
+                'platform': 'Darwin', 'machine': 'arm64'}
+    manifest_path.write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+    return manifest
+
+
 def replace_generated_directory(source, destination):
     if destination.exists():
         if destination.is_symlink() or not destination.is_dir():
@@ -232,6 +289,9 @@ def main():
         print('Building Developer ID-signed software. Notarization is a separate manual release step.', flush=True)
     else:
         print('Building an ad hoc-signed app. No Apple developer account is required. The download will be unnotarized.', flush=True)
+    signing = ['codesign', '--force', '--sign', identity or '-']
+    if identity:
+        signing += ['--options', 'runtime', '--timestamp']
     for needed in ('app/NeonTideMiner.swift', 'backend/worker.py', 'backend/parallel_native.c',
                    'backend/node_native.c', 'backend/sha_core.c', 'Info.plist', 'FIRST-OPEN.txt'):
         if not (ROOT / needed).is_file():
@@ -268,41 +328,57 @@ def main():
         cflags = ['xcrun', 'clang', '-O3', '-std=c11', '-fPIC', '-dynamiclib', '-arch', 'arm64',
                   '-march=armv8-a+crypto', '-mmacosx-version-min=' + MIN_MACOS]
         run(cflags + [BACKEND / 'parallel_native.c', '-o', native])
-        pyinstaller = [python, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir',
-                       '--console', '--name', 'miner-helper', '--contents-directory', '_internal',
-                       '--target-arch', 'arm64', '--distpath', stage / 'helper-dist',
-                       '--workpath', stage / 'pyinstaller-work', '--specpath', stage,
-                       '--paths', BACKEND, '--add-binary', str(native) + ':.',
-                       '--collect-data', 'certifi']
-        for filename in ('node_native.c', 'sha_core.c', 'parallel_native.c'):
-            pyinstaller += ['--add-data', str(BACKEND / filename) + ':.']
-        for module in ('engine', 'miner', 'benchmark', 'keep_awake', 'parallel_lab', 'stratum', 'certifi',
-                       'test_engine', 'test_parallel', 'test_miner', 'test_developer_fee'):
-            pyinstaller += ['--hidden-import', module]
-        if identity:
-            pyinstaller += ['--codesign-identity', identity]
-        pyinstaller.append(BACKEND / 'worker.py')
-        env = dict(os.environ, MACOSX_DEPLOYMENT_TARGET=MIN_MACOS)
-        run(pyinstaller, env=env)
-        helper_dir = stage / 'helper-dist/miner-helper'
-        helper = helper_dir / 'miner-helper'
-        internal = helper_dir / '_internal'
-        final_native = internal / 'node_native.dylib'
-        if not helper.is_file() or not final_native.is_file():
-            raise RuntimeError('PyInstaller did not produce the expected helper layout.')
-        if not (internal / 'certifi/cacert.pem').is_file():
-            raise RuntimeError('The frozen helper is missing its TLS certificate bundle.')
-        # PyInstaller rewrites and signs Mach-O files. Hash only its final bytes.
-        manifest = {'schema': 1, 'library': 'node_native.dylib',
-                    'sha256': hashlib.sha256(final_native.read_bytes()).hexdigest(),
-                    'platform': 'Darwin', 'machine': 'arm64'}
-        (internal / 'native-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-        (internal / 'build-info.json').write_text(json.dumps({
+        # Collect these as DATA so BUNDLE places them in Resources and adds the
+        # Frameworks cross-links expected by the frozen Python runtime. The
+        # placeholder deliberately cannot pass runtime native verification.
+        manifest_source = stage / 'native-manifest.json'
+        manifest_source.write_text(json.dumps({
+            'schema': 1, 'library': 'node_native.dylib', 'sha256': '0' * 64,
+            'platform': 'Darwin', 'machine': 'arm64',
+        }, indent=2) + '\n', encoding='utf-8')
+        build_info_source = stage / 'build-info.json'
+        build_info_source.write_text(json.dumps({
             'system': 'Darwin', 'machine': 'arm64', 'minimum_macos': MIN_MACOS,
             'compiler_flags': cflags, 'pyinstaller_version': PYINSTALLER_VERSION,
-            'source_sha256': {n: hashlib.sha256((BACKEND / n).read_bytes()).hexdigest()
-                              for n in ('node_native.c', 'sha_core.c', 'parallel_native.c')},
-        }, indent=2) + '\n')
+            'source_sha256': {name: hashlib.sha256((BACKEND / name).read_bytes()).hexdigest()
+                              for name in ('node_native.c', 'sha_core.c', 'parallel_native.c')},
+        }, indent=2) + '\n', encoding='utf-8')
+        makespec = [venv / 'bin/pyi-makespec', '--onedir', '--console', '--name', 'miner-helper',
+                    '--contents-directory', '_internal', '--target-arch', 'arm64',
+                    '--specpath', stage, '--paths', BACKEND,
+                    '--add-binary', str(native) + ':.', '--collect-data', 'certifi',
+                    '--add-data', str(manifest_source) + ':.',
+                    '--add-data', str(build_info_source) + ':.']
+        for filename in ('node_native.c', 'sha_core.c', 'parallel_native.c'):
+            makespec += ['--add-data', str(BACKEND / filename) + ':.']
+        for module in ('engine', 'miner', 'benchmark', 'keep_awake', 'parallel_lab', 'stratum', 'certifi',
+                       'test_engine', 'test_parallel', 'test_miner', 'test_developer_fee'):
+            makespec += ['--hidden-import', module]
+        if identity:
+            makespec += ['--codesign-identity', identity]
+        makespec.append(BACKEND / 'worker.py')
+        env = dict(os.environ, MACOSX_DEPLOYMENT_TARGET=MIN_MACOS,
+                   PYINSTALLER_STRICT_BUNDLE_CODESIGN_ERROR='1')
+        run(makespec, env=env)
+        spec = stage / 'miner-helper.spec'
+        append_helper_bundle(spec)
+        run([python, '-m', 'PyInstaller', '--noconfirm', '--clean',
+             '--distpath', stage / 'helper-dist', '--workpath', stage / 'pyinstaller-work', spec], env=env)
+        helper_app = stage / 'helper-dist/miner-helper.app'
+        helper = helper_executable(helper_app)
+        if not helper.is_file():
+            raise RuntimeError('PyInstaller did not produce the expected helper app executable.')
+        if not (helper_app / 'Contents/Frameworks/certifi/cacert.pem').is_file():
+            raise RuntimeError('The frozen helper is missing its TLS certificate bundle.')
+        # BUNDLE has finished all Mach-O relocation/signing. Fill in the final
+        # native hash, then seal the helper's changed resource envelope. Omitting
+        # --deep here is intentional: nested native signatures stay unchanged.
+        native_manifest = seal_native_manifest(helper_app)
+        run(signing + [helper_app])
+        signed_native = helper_app / 'Contents/Frameworks/node_native.dylib'
+        if hashlib.sha256(signed_native.read_bytes()).hexdigest() != native_manifest['sha256']:
+            raise RuntimeError('Helper bundle signing changed the native library after its manifest was sealed.')
+        run(['codesign', '--verify', '--deep', '--strict', '--verbose=2', helper_app])
         print('Checking the FROZEN helper; no external Python or compiler may be used at runtime.', flush=True)
         check_frozen_helper(helper, args.version)
         run([helper, 'selftest'])
@@ -312,7 +388,7 @@ def main():
         resources = contents / 'Resources'
         resources.mkdir()
         (contents / 'Helpers').mkdir()
-        run(['ditto', helper_dir, contents / 'Helpers/miner-helper'])
+        run(['ditto', helper_app, contents / 'Helpers/miner-helper.app'])
         with (ROOT / 'Info.plist').open('rb') as handle:
             info = plistlib.load(handle)
         info['CFBundleShortVersionString'] = args.version
@@ -342,16 +418,15 @@ def main():
                     'gui_execution_test': 'must be performed on this Mac',
                     'notarization_performed_by_builder': False}
         (resources / 'BUILD-METADATA.json').write_text(json.dumps(metadata, indent=2) + '\n')
-        # PyInstaller already signed every collected binary inside-out. Do not
-        # re-sign its native library after recording the runtime manifest.
-        signing = ['codesign', '--force', '--sign', identity or '-']
-        if identity:
-            signing += ['--options', 'runtime', '--timestamp']
-        run(signing + [executable])
+        # Sign the outer app once, after its correctly signed helper is nested.
+        # This also signs the main Swift executable; --deep would risk changing
+        # the native dylib after its runtime manifest was sealed.
         run(signing + [app])
         run(['codesign', '--verify', '--deep', '--strict', '--verbose=2', app])
         # Test again from the final nested location, after outer signing.
-        check_frozen_helper(contents / 'Helpers/miner-helper/miner-helper', args.version)
+        final_helper = nested_helper_executable(app)
+        check_frozen_helper(final_helper, args.version)
+        run([final_helper, 'selftest'])
         target_app = dist / (APP_NAME + '.app')
         replace_generated_directory(app, target_app)
         label = 'signed-unnotarized' if identity else 'unnotarized'

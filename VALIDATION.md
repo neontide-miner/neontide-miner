@@ -5,7 +5,7 @@ Date: 2026-12-07. Environment: Linux development workspace, not a Mac.
 ## Passed here
 
 - **84 backend unit tests**, including 19 new release regressions and the previous 65 cases.
-- **Six packaging boundary tests** and **seven build-launcher selection tests**. Total distinct unittest cases: **97**.
+- **Nine packaging boundary tests** and **seven build-launcher selection tests**. Total distinct unittest cases: **100**.
 - Actual command-line worker self-test using compiled portable C: **258 independent digest vectors, 5,872 scan cases, 32,768 exhaustively audited candidates and 136 retained winners** for the selected four-lane scanner. Concurrent and invalid-input checks passed.
 - Parallel scanner checks across widths 1, 2, 4 and 8, including exact target comparison, lane tails, nonce boundaries and production wrapper handling. All 328 production wrapper cases passed. The C source hashes match the existing exact scanner.
 - Python bytecode compilation, shell syntax, Info.plist and workflow structure checks.
@@ -19,7 +19,9 @@ Known-answer genesis coinbase/header/hash, disjoint stop-time candidate handling
 
 The final three regressions exercise a real local TCP mock pool: one initial Public Pool difficulty suggestion before authorization, server-assigned difficulty taking precedence, unsupported/delayed suggestion responses isolated from share accounting, and other hosts/ports left unchanged. All 25 Stratum tests and the full 84-test backend suite passed after this patch. This local transport check does not establish compatibility with a live public pool.
 
-The seven launcher tests cover selection of native supported Python, rejection of old/new unsupported versions and Intel interpreters, python.org priority, Homebrew fallback, explicit override, argument/path quoting, and an actionable missing-Python message. They use isolated mock interpreter installations without changing the host's Python installations. The launcher and six packaging tests passed together after the fix.
+The seven launcher tests cover selection of native supported Python, rejection of old/new unsupported versions and Intel interpreters, python.org priority, Homebrew fallback, explicit override, argument/path quoting, and an actionable missing-Python message. They use isolated mock interpreter installations without changing the host's Python installations.
+
+The nine packaging tests include a failed-signature gate that prevents helper execution and release artifacts, the canonical nested helper executable path, and real filesystem checks for the native manifest's Resources/Frameworks cross-link and final-library checksum. All 16 launcher and packaging tests passed together after the bundle fix. The signing gate uses a mock; these tests do not emulate Apple's signing implementation.
 
 ## GitHub build attempt
 
@@ -29,7 +31,13 @@ The macOS build for commit `486fe4d241bd66b88bb57f1acd616e2f108416e4` was reques
 
 The maintainer supplied a build log on 2026-12-07 from an Apple Silicon Mac reporting macOS 27.2.1, Python 3.14.10 and PyInstaller 6.22.3. The six packaging tests and all 84 backend unit tests shown in that log passed. The ARM SHA2 native helper compiled, was bundled with Python, loaded 113 TLS trust anchors, and passed its native and parallel scanner self-tests. The native self-test reported 258 digest vectors, 5,872 scan cases, 32,768 audited candidates and 136 retained winners; all 328 parallel production-wrapper cases passed. These are results from the supplied log, not an independently repeated Mac run here.
 
-That build stopped during SwiftUI compilation because the command-line toolchain could not load `SwiftUIMacros.StateMacro` for three `@State` interface flags. The missing `$advanced`, `$showLogs` and `$followLog` errors followed from that failure. The source now keeps those flags as writable `@Published` properties in the existing `MinerController`, with bindings through `$model`. Defaults and single-window behavior are preserved. This removes those three macro uses; the revised Swift source still needs to be compiled and opened on the Mac. No finished .app or distribution ZIP was produced by the reported attempt.
+That build stopped during SwiftUI compilation because the command-line toolchain could not load `SwiftUIMacros.StateMacro` for three `@State` interface flags. The missing `$advanced`, `$showLogs` and `$followLog` errors followed from that failure. The source now keeps those flags as writable `@Published` properties in the existing `MinerController`, with bindings through `$model`. Defaults and single-window behavior are preserved.
+
+A second maintainer log confirms that the revised Swift interface compiled and the bundle's architecture/deployment-target inspections completed. That attempt stopped during signing: the old `Contents/Helpers/miner-helper/_internal/python3.14` layout was interpreted as a malformed nested bundle. No finished application or distribution ZIP was produced by either reported attempt.
+
+The current builder uses PyInstaller's console `BUNDLE` target to produce a proper `miner-helper.app`, then embeds it directly in `Contents/Helpers`. PyInstaller places code and data in the appropriate MacOS, Frameworks and Resources locations. A pre-collected manifest receives the hash of the final processed native library; re-signing only the helper bundle seals that resource while preserving the native library's bytes. Both helper and outer app retain strict deep signature verification and frozen self-tests. Source review and offline packaging tests passed; successful signing and opening of this revised layout still require a Mac rebuild.
+
+Layout references: [Apple's bundle-placement guidance](https://developer.apple.com/documentation/bundleresources/placing-content-in-a-bundle) and [PyInstaller's bundle specification](https://pyinstaller.org/en/stable/spec-files.html#spec-file-options-for-a-macos-bundle).
 
 ## Not performed here
 

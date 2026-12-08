@@ -6,14 +6,15 @@
   "apple_developer_membership_required": false,
   "validation": {
     "backend_unit_tests": 84,
-    "packaging_unit_tests": 6,
+    "packaging_unit_tests": 9,
     "portable_native_selftest": "passed",
-    "mac_build": "maintainer log: native helper and tests passed; Swift UI failed; patched UI awaits rebuild",
+    "mac_build": "maintainer log: native helper/tests and Swift compile passed; old helper layout failed signing; BUNDLE fix awaits Mac rebuild",
     "live_pool": "not run",
     "build_launcher_tests": 7,
     "github_build_attempt": "runner capacity failure before compilation",
     "mac_native_selftest": "passed in supplied maintainer log",
-    "gui_state_patch": "source reviewed; Mac compilation pending"
+    "gui_state_patch": "Swift compilation passed in supplied maintainer log",
+    "mac_helper_bundle": "canonical PyInstaller BUNDLE; source reviewed and filesystem contracts tested; Mac signing pending"
   },
   "file_sha256": {
     ".github/ISSUE_TEMPLATE/beta-feedback.md": "40d30dcee2cd21217e5fd2b2aed4957dcb71f13a2cdbe375d0961ab43b6e3c87",
@@ -27,11 +28,11 @@
     "PRIVACY.md": "d83cb5a33edd2188c9eb42785b0c23562f9b3641091419acf4a10e33d48c0e23",
     "QUICKSTART-MAINTAINER.md": "4e010237f6f552da53a02b067593fef52128e3a6f61a733525c6064a3392d84b",
     "README.md": "1843143eb897e0308552426ccb139dcc6f3455dbc0dcee45291ebf6f2de7c561",
-    "RELEASE-NOTES.md": "2c512828fec2f8ad186641af511b95bc4798452aaa0aeaa4148c7653a45588f4",
+    "RELEASE-NOTES.md": "dc65ca5f94597414960e50529dfd7354d0848412bcb79ad239c62e6ec79db700",
     "RELEASE.md": "0f9a521ebcc7c6b7fb178a25a1b0ef23b40d65d6b6ac91d22cc36a7585fd23a6",
     "THIRD-PARTY-NOTICES.md": "35d278bfbf40de02070455bb3e8956af3b211e40e7a020903af259e09b2d24d5",
-    "VALIDATION.md": "8fd841e9fdddcfbc25c839bc345bc97be93d73e25de02ee21fc17957bf8ba723",
-    "app/NeonTideMiner.swift": "0ab132b72f28a01fb5df1fc1ebc2653a17faab041eaf80d00cd692f643d129fe",
+    "VALIDATION.md": "55f159b0d7a8d10bab6d03c4243b6d257f931ffd2288927e73901a0f6aab0748",
+    "app/NeonTideMiner.swift": "c34d897e41e6c48135465b684c00ee1fb2f7e1ddc7cbbf28a09180045f55a7a8",
     "backend/benchmark.py": "a200a5a5dabebe8fb5ed4ad2e47dac813dd4244c8ae86f26cc30d05ed46a4cdf",
     "backend/build.sh": "ecc4836b4ff30efe833444afbee35ca0fc6f10245f36a3d3d534d1bf76a17576",
     "backend/build_native.py": "00956181474d034f12532f7ed489f47628066726ada4fe294db580df2508eee3",
@@ -55,11 +56,11 @@
     "backend/test_worker.py": "06d0f158ae541ff228018d92291214e57d9d101482ac86f5a3ea8e58852b965a",
     "backend/worker.py": "9370413d29f6e7f29ae3b7ec893049b9bb75aa3fcf5dd50998df8b2e329bffb4",
     "build-mac.command": "35d3cf8e377b49725783edaca68d83645fdf3f73daeee422b83eba54122e1505",
-    "build_mac.py": "4d5a5d7717ee59291957651cf1bebcf2c64f1d7c288bf272a659127e5986e83f",
+    "build_mac.py": "42aef722e6db9396a42e9b6dc7b4fd9203b38f322bf55c10a109d9dcf2403310",
     "public-release.sh": "94c0df25369126bca399b78505d2550b19b73cce6f86f317175f2d1a8559f0f3",
-    "public_release.py": "845d6ffb508bd0e7236ddc995dc7dbf5ed30ccab71afbd9d4793937d2bf00854",
+    "public_release.py": "afe4e59e89c0527553486a61f99d38ea3a8b27b6075693ad75d55aa0658ce6ab",
     "requirements-build.txt": "a7d603f17bf1d7f93cceb0e19cf3d256c356f7f1dec9969241698e4421c99b19",
     "test_build_launcher.py": "7748587390ac7ad84ddaa0158606ec1a7e5e9ed66ae793481c91a53b46c073b6",
-    "test_packaging.py": "e6a755105be3bdf80db2123b38af74d6abf4198b69b3d9cae8e45770d238b42a"
+    "test_packaging.py": "212993e7e77d49a4e988272458a4b8c3bd73ad9aef8bcbc59c4badc88468beb1"
   }
 }
