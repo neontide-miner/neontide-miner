@@ -1,5 +1,5 @@
 """Offline tests for the free-release boundaries; does not emulate a Mac build."""
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 import hashlib
 import io
 import json
@@ -13,6 +13,15 @@ from unittest.mock import patch
 
 import build_mac
 import public_release
+
+
+def symlinked_release_root(folder):
+    """Exercise Mac-style temp-path aliases even on a host without /var links."""
+    real = Path(folder)/'real project'
+    real.mkdir()
+    alias = Path(folder)/'linked project'
+    alias.symlink_to(real, target_is_directory=True)
+    return alias
 
 
 class ReleaseBoundaryTests(unittest.TestCase):
@@ -32,7 +41,7 @@ class ReleaseBoundaryTests(unittest.TestCase):
 
     def test_default_packaging_does_not_upload_or_require_identity(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder)
+            path = symlinked_release_root(folder)
             app = path/'dist/NeonTide Miner.app'
             (app/'Contents').mkdir(parents=True)
             with (app/'Contents/Info.plist').open('wb') as handle:
@@ -52,12 +61,13 @@ class ReleaseBoundaryTests(unittest.TestCase):
                     patch.object(public_release.subprocess, 'run', return_value=SimpleNamespace(stderr='Signature=adhoc')), \
                     patch.object(public_release, 'run', side_effect=run), \
                     patch.object(public_release, 'make_download_archive', side_effect=archive), \
-                    patch.dict('os.environ', {'NOTARY_PROFILE': 'ignored-on-free-path'}):
+                    patch.dict('os.environ', {'NOTARY_PROFILE': 'ignored-on-free-path'}), \
+                    redirect_stdout(io.StringIO()):
                 self.assertEqual(public_release.main(), 0)
             self.assertTrue((path/'dist/NeonTide-Miner-0.2.2-unnotarized-arm64.zip').exists())
             self.assertTrue((path/'dist/SHA256SUMS.txt').exists())
             self.assertIn([
-                str(app/'Contents/Helpers/miner-helper.app/Contents/MacOS/miner-helper'),
+                str(app.resolve()/'Contents/Helpers/miner-helper.app/Contents/MacOS/miner-helper'),
                 'selftest',
             ], commands)
             self.assertFalse(any('notarytool' in command or 'stapler' in command or 'spctl' in command
@@ -66,7 +76,7 @@ class ReleaseBoundaryTests(unittest.TestCase):
     def test_failed_signature_verification_prevents_execution_and_release(self):
         # Exercise the release gate, not Apple's actual signing implementation.
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder)
+            path = symlinked_release_root(folder)
             app = path/'dist/NeonTide Miner.app'
             (app/'Contents').mkdir(parents=True)
             with (app/'Contents/Info.plist').open('wb') as handle:
@@ -87,7 +97,7 @@ class ReleaseBoundaryTests(unittest.TestCase):
             self.assertEqual(command[:2], ['codesign', '--verify'])
             self.assertIn('--deep', command)
             self.assertIn('--strict', command)
-            self.assertEqual(command[-1], str(app))
+            self.assertEqual(command[-1], str(app.resolve()))
             archive.assert_not_called()
             checksums.assert_not_called()
             self.assertFalse((path/'dist/SHA256SUMS.txt').exists())

@@ -8,13 +8,14 @@
     "backend_unit_tests": 84,
     "packaging_unit_tests": 9,
     "portable_native_selftest": "passed",
-    "mac_build": "maintainer log: native helper/tests and Swift compile passed; old helper layout failed signing; BUNDLE fix awaits Mac rebuild",
+    "mac_build": "maintainer log: native helper/tests and Swift compile passed; old helper layout failed signing; subsequent test path-alias mismatch fixed; BUNDLE signing still awaits Mac rebuild",
     "live_pool": "not run",
     "build_launcher_tests": 7,
     "github_build_attempt": "runner capacity failure before compilation",
     "mac_native_selftest": "passed in supplied maintainer log",
     "gui_state_patch": "Swift compilation passed in supplied maintainer log",
-    "mac_helper_bundle": "canonical PyInstaller BUNDLE; source reviewed and filesystem contracts tested; Mac signing pending"
+    "mac_helper_bundle": "canonical PyInstaller BUNDLE; source reviewed and filesystem contracts tested; Mac signing pending",
+    "mac_temp_path_regression": "both original failures reproduced through a real symlink; corrected assertions and symlink fixtures pass with all 16 packaging/launcher tests"
   },
   "file_sha256": {
     ".github/ISSUE_TEMPLATE/beta-feedback.md": "40d30dcee2cd21217e5fd2b2aed4957dcb71f13a2cdbe375d0961ab43b6e3c87",
@@ -28,10 +29,10 @@
     "PRIVACY.md": "d83cb5a33edd2188c9eb42785b0c23562f9b3641091419acf4a10e33d48c0e23",
     "QUICKSTART-MAINTAINER.md": "4e010237f6f552da53a02b067593fef52128e3a6f61a733525c6064a3392d84b",
     "README.md": "1843143eb897e0308552426ccb139dcc6f3455dbc0dcee45291ebf6f2de7c561",
-    "RELEASE-NOTES.md": "dc65ca5f94597414960e50529dfd7354d0848412bcb79ad239c62e6ec79db700",
+    "RELEASE-NOTES.md": "ab4085b26027dcda2e8e576d074310200cb359ca335eacf77a5d86e8a5844445",
     "RELEASE.md": "0f9a521ebcc7c6b7fb178a25a1b0ef23b40d65d6b6ac91d22cc36a7585fd23a6",
     "THIRD-PARTY-NOTICES.md": "35d278bfbf40de02070455bb3e8956af3b211e40e7a020903af259e09b2d24d5",
-    "VALIDATION.md": "55f159b0d7a8d10bab6d03c4243b6d257f931ffd2288927e73901a0f6aab0748",
+    "VALIDATION.md": "ab79ce8b1e2020827a3866425e50569720b2ae9d88b513b674d4fe69be1f3d9f",
     "app/NeonTideMiner.swift": "c34d897e41e6c48135465b684c00ee1fb2f7e1ddc7cbbf28a09180045f55a7a8",
     "backend/benchmark.py": "a200a5a5dabebe8fb5ed4ad2e47dac813dd4244c8ae86f26cc30d05ed46a4cdf",
     "backend/build.sh": "ecc4836b4ff30efe833444afbee35ca0fc6f10245f36a3d3d534d1bf76a17576",
@@ -61,6 +62,6 @@
     "public_release.py": "afe4e59e89c0527553486a61f99d38ea3a8b27b6075693ad75d55aa0658ce6ab",
     "requirements-build.txt": "a7d603f17bf1d7f93cceb0e19cf3d256c356f7f1dec9969241698e4421c99b19",
     "test_build_launcher.py": "7748587390ac7ad84ddaa0158606ec1a7e5e9ed66ae793481c91a53b46c073b6",
-    "test_packaging.py": "212993e7e77d49a4e988272458a4b8c3bd73ad9aef8bcbc59c4badc88468beb1"
+    "test_packaging.py": "b6ce900a2d98c0ce9f466fa5f37a47052770fb3365e00d2f26a98740535b257a"
   }
 }
