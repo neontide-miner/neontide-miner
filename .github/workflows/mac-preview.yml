@@ -21,7 +21,7 @@ jobs:
       - name: Check architecture
         run: python3 -c 'import platform; assert platform.machine() == "arm64"'
       - name: Build and run offline self-tests
-        run: bash build-mac.command
+        run: python3 build_mac.py
       - name: Upload app ZIP and checksum
         uses: actions/upload-artifact@v4
         with:
