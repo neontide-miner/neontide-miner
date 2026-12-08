@@ -22,6 +22,7 @@ A compiled app bundles Python, its required certificate bundle, and the native h
 - Native Apple Silicon SHA-256d hashing with one or four nonce lanes.
 - Selectable CPU workers, plus Light, Balanced and Maximum presets. macOS schedules the workers; this does not pin physical cores.
 - Public Pool Solo and PPLNS presets, Braiins advanced preset and custom Stratum V1 TCP/TLS endpoints. CPU compatibility, share difficulty and payouts depend on the pool.
+- Requests starting share difficulty 1 on the known Public Pool V1 endpoints. The pool chooses the actual difficulty; its assigned value appears in the activity log.
 - Direct mining through a synchronized Bitcoin Core node on localhost.
 - Session hashrate, hashes checked, user pool accepted/rejected shares and best share difficulty; node mode shows the work height.
 - Start/Stop controls, local reports, independent hash verification, full-target candidate records and graceful shutdown.

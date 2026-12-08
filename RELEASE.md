@@ -31,7 +31,7 @@ Upload the source tree to the public repository with `app`, `backend`, root scri
 
 Open **Actions > Build Mac app (free, unnotarized) > Run workflow** on the default branch. After a successful run, download the `NeonTide-Miner-arm64-UNNOTARIZED` artifact. It contains the compiled release ZIP, checksum and build receipt. Extract that outer Actions artifact once; keep the inner app ZIP unchanged for Releases.
 
-The workflow is manually triggered, read-only for repository contents, and guarded to run only on a public repository. It performs build and short offline correctness checks. It does not connect to a pool or mine live Bitcoin on GitHub. GitHub currently documents free standard runners for public repositories and arm64 for `macos-15`: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+The workflow is manually triggered, read-only for repository contents, and guarded to run only on a public repository. It performs build and short offline correctness checks. It does not connect to a pool or mine live Bitcoin on GitHub. GitHub currently documents free standard runners for public repositories and arm64 for `macos-26`: https://docs.github.com/en/actions/reference/runners/github-hosted-runners. The app still targets macOS 13; every bundled Mach-O dependency is checked against that minimum. A newer build host does not change that deployment target.
 
 This source package does not claim that the workflow has already run. Inspect the actual successful build log and receipt before publishing an app.
 
